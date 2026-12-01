@@ -113,18 +113,16 @@ Enables or disables the geographic mask.
 
 ### `config_mod_mp_heating`
 
-Enables or disables modifications to microphysics-related latent heating.
+Enables or disables modifications to microphysics-related diabatic heating (this does not include cloud radiative effects).
 
-* `'on'`: Applies the prescribed heating modification to the microphysics heating tendencies.
+* `'on'`: Applies the prescribed modification to the microphysics heating tendencies.
 * `'off'`: Leaves microphysics heating unmodified.
-
-Currently, this option is implemented for the Thompson microphysics scheme only.
 
 ### `config_mod_cu_heating`
 
-Enables or disables modifications to cumulus-related latent heating.
+Enables or disables modifications to cumulus-related diabatic heating.
 
-* `'on'`: Applies the prescribed heating modification to the cumulus heating tendencies.
+* `'on'`: Applies the prescribed modification to the cumulus heating tendencies.
 * `'off'`: Leaves cumulus heating unmodified.
 
 This option is supported for all cumulus parameterization schemes.
@@ -133,19 +131,17 @@ This option is supported for all cumulus parameterization schemes.
 
 Controls the magnitude and sign of the latent heating modification.
 
-The parameter determines the fractional change in latent heating, subject to the geographic mask and vertical weighting function.
+The parameter determines the fractional change in cloud diabatic heating. 
 
-|  Value | Effect on latent heating                                              |
+|  Example Values | Effect on Cloud Diabatic Heating                             |
 | :----: | :-------------------------------------------------------------------- |
-|  `-1`  | 100% suppression of latent heating (some residual heating remains).   |
-| `-0.5` | 50% suppression of latent heating.                                    |
-|   `0`  | No modification to latent heating.                                    |
-|  `0.5` | 50% enhancement of latent heating.                                    |
-|   `1`  | 100% enhancement of latent heating (doubling of heating).      |
+|  `-1`  | 100% suppression of heating.                                          |
+| `-0.5` | 50% suppression of heating.                                           |
+|   `0`  | No modification to heating.                                           |
+|  `0.5` | 50% enhancement of heating.                                           |
+|   `1`  | 100% enhancement heating.                                             |
 
-Positive values enhance heating, while negative values suppress heating.
-
-The modification has been tested primarily for values between `-1` and `1`. Values outside this range have not been systematically tested and should be used with caution.
+Positive values enhance heating, while negative values suppress heating. The modification has been tested primarily for values between `-1` and `1`. Values outside this range have not been systematically tested and should be used with caution.
 
 ### `config_z0` and `config_z1`
 
@@ -156,8 +152,6 @@ These parameters define the vertical transition region of the heating modificati
 
 The cosine weighting function smoothly transitions between regions of maximum heating modification and regions where no modification is applied.
 
-The exact vertical structure depends on `config_nudge_bottom`, as described in the [Vertical Weighting Function](#vertical-weighting-function) section.
-
 ### `config_nudge_bottom`
 
 Controls whether the maximum heating modification is applied above or below the vertical transition region.
@@ -167,7 +161,7 @@ Controls whether the maximum heating modification is applied above or below the 
 |  `0`  | Maximum heating modification above `config_z1`; no modification below `config_z0`. |
 |  `1`  | Maximum heating modification below `config_z0`; no modification above `config_z1`. |
 
-The region between `config_z0` and `config_z1` acts as a transition zone, where the heating modification is smoothly tapered using a cosine weighting function.
+The region between `config_z0` and `config_z1` acts as a transition zone, where the heating modification is smoothly tapered using a cosine weighting function. The parameters to prescribe the vertical structure of the cosine weighting will be described in the [Vertical Weighting Function](#vertical-weighting-function) section.
 
 ## Vertical Weighting Function
 
@@ -217,9 +211,7 @@ config_z1 = -1000
 
 The value of `config_z0` can be set to any value.
 
-The choice of `-1000 m` ensures that the upper boundary of the weighting function is below the minimum model height (`zm`) encountered in the current implementation, including locations with negative terrain-following heights, such as over the Caspian Sea.
-
-This configuration should be used when the intention is to apply a vertically uniform heating modification throughout the model column.
+The choice of `-1000 m` ensures that the upper boundary of the weighting function is below the minimum model height (there are very negative height values over the Caspian).
 
 ## Example Configurations
 
@@ -265,13 +257,7 @@ Although the tool has undergone testing, some configurations and parameter value
 
 ### Modifying Cumulus or Microphysics heating?
 
-By default, if the user wants to modify cloud heating, we recommend enabling modification to both the microphysics and the cumulus scheme. For users that are familiar with the Weather Forecasting Research (WRF) model, suppressing microphysics heating by -1 would be analogous to enabling the 'no_mp_heating' flag.  
-
-### Microphysics scheme compatibility
-
-Currently, microphysics heating modifications are supported only for the Thompson microphysics scheme.
-
-This limitation arises because microphysics heating is treated separately for each microphysics scheme in the MPAS-A source code. In contrast, the cumulus heating modification functionality is implemented in a manner that supports all cumulus parameterization schemes.
+By default, if the user wants to modify cloud diabatic heating, we recommend enabling modification to both the microphysics and the cumulus scheme. For users that are familiar with the Weather Forecasting Research (WRF) model, suppressing microphysics heating by -1 would be analogous to enabling the 'no_mp_heating' flag.  
 
 ### Vertical domain limits
 
@@ -284,7 +270,6 @@ If you encounter a bug or unexpected behavior when using the latent heating modi
 When reporting an issue, please include:
 
 * The MPAS-A version and model configuration.
-* The microphysics and cumulus schemes being used.
 * The relevant `namelist.atmosphere` settings.
 * A description of the unexpected behavior and, where possible, relevant model output or error messages.
 
