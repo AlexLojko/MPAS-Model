@@ -100,7 +100,7 @@ By default, the tool is disabled. The functionality requires nudging to be enabl
 | `config_const_nudge_fac` | Controls the magnitude and sign of the latent heating modification.        | `0`     |
 | `config_z0`              | Sets the lower boundary of the vertical transition layer, in meters.       | `1500`  |
 | `config_z1`              | Sets the upper boundary of the vertical transition layer, in meters.       | `2500`  |
-| `config_nudge_bottom`    | Sets whether to apply the heating modification below the vertical          | `0`     |
+| `config_nudge_bottom`    | Sets whether to apply the heating modification below the vertical<br> transition layer or not  | `0`     |
 
 ### `config_nudge_mask`
 
