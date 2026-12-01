@@ -1,13 +1,13 @@
-# MPAS Latent Heating Modification Tool
+# MPAS-A Latent Heating Modification Tool
 
-**Author:** May Wong & Alexander Lojko
-**Last updated:** September 2026
+**Authors:** May Wong & Alexander Lojko
+**Last updated:** October 2026
 
-The version of the Model for Prediction Across Scales (MPAS) allows users to amplify or suppress latent heating associated with parameterized cumulus convection and microphysics schemes through a set of configurable parameters. These modifications enable sensitivity experiments to investigate science questions related to cloud heating. 
+This version of the Model for Prediction Across Scales-Atmoshere (MPAS-A) allows users to amplify or suppress diabatic heating associated with cumulus convection and cloud microphysics schemes through a set of configurable parameters.
 
-The tool is designed to be used alongside the [`MPAS-Limited-Area-Masks`](https://github.com/maywswong/MPAS-Limited-Area-Masks) tool, which allows users to prescribe the geographic region over which cloud heating modifications are applied.
+The tool is designed to be used alongside the [`MPAS-A-Limited-Area-Masks`](https://github.com/maywswong/MPAS-A-Limited-Area-Masks) tool, which allows users to prescribe the geographic region over which cloud heating modifications are applied.
 
-This README describes the required setup, configuration options, and recommended usage of the latent heating modification tool, including current limitations and caveats.
+This README describes the required setup, configuration options, and recommended usage of the tool, including current limitations and caveats.
 
 ## Contents
 
@@ -26,29 +26,27 @@ This README describes the required setup, configuration options, and recommended
 
 The latent heating modification tool provides the following capabilities:
 
-* **Geographic control:** Apply latent heating modifications within a user-defined region using an MPAS NetCDF mask.
-* **Configurable heating perturbations:** Amplify or suppress cloud-related latent heating using a single scaling parameter.
+* **Geographic control:** Apply latent heating modifications within a user-defined region using an MPAS-A NetCDF mask.
+* **Configurable heating perturbations:** Amplify or suppress cloud diabatic heating using a single scaling parameter.
 * **Vertical control:** Prescribe the vertical structure of the heating modifications using a cosine weighting function.
   
-The modifications are controlled through `namelist.atmosphere`, allowing users to configure experiments without recompiling MPAS each time. 
-
-**Current limitations:** Microphysics heating modifications are currently implemented for the Thompson microphysics scheme only. Cumulus heating modifications are supported for all cumulus parameterization schemes.
+The modifications are controlled through `namelist.atmosphere`, allowing users to configure experiments without recompiling MPAS-A each time. 
 
 ## Setup
 
-### 1. Compile the modified MPAS model
+### 1. Compile the modified MPAS-A model
 
-Compile this version of MPAS which contains source code additions to modify cloud heating. Once compiled, the necessary files will be created to enable configuration of the cloud heating experiments. 
+Compile this version of MPAS-A which contains the source code additions to modify cloud diabatic heating.
 
 ### 2. Create a geographic mask
 
 Before running a simulation, a geographic mask must be generated for the region over which the latent heating modifications will be applied.
 
-The mask is generated using the `create_mask` functionality from the [MPAS-Limited-Area-Masks](https://github.com/maywswong/MPAS-Limited-Area-Masks/blob/create_mask/README.md) repository.
+The mask is generated using the `create_mask` functionality from the [MPAS-A-Limited-Area-Masks](https://github.com/maywswong/MPAS-A-Limited-Area-Masks/blob/create_mask/README.md) repository.
 
 Follow the instructions in that repository to define the desired geographic region and generate the corresponding NetCDF mask file.
 
-### 3. Configure the mask in `streams.atmosphere`
+### 3. Configure the mask input stream in `streams.atmosphere`
 
 Once the mask file has been generated, specify the filename you have attributed to the mask in the `nudge_mask` input stream in `streams.atmosphere`.
 
@@ -62,11 +60,11 @@ For example, the following stream configuration specifies a mask file named `x1.
                  input_interval="initial_only" />
 ```
 
-Replace the `filename_template` with the name of your generated mask file.
+Replace the filename_template with the name of your generated mask file.
 
-The mask is read during model initialization and is used to determine the geographic region in which the latent heating modifications are applied.
+The mask is read at the first time-step of running MPAS-A in order to determine the geographic region in which the cloud diabatic heating modifications are applied.
 
-**Note:** Make sure the mask is placed (or linked) within your compiled MPAS work-space. 
+**Note:** Make sure the mask is placed (or linked) within the user's run directory. 
 
 ## Cloud Heating Configuration
 
@@ -97,12 +95,12 @@ By default, the tool is disabled. The functionality requires nudging to be enabl
 | Parameter                | Description                                                                | Default |
 | :----------------------- | :------------------------------------------------------------------------- | :------ |
 | `config_nudge_mask`      | Enables the geographic mask required for the latent heating modifications. | `'off'` |
-| `config_mod_mp_heating`  | Enables modification of microphysics-related latent heating.               | `'off'` |
-| `config_mod_cu_heating`  | Enables modification of cumulus-related latent heating.                    | `'off'` |
+| `config_mod_mp_heating`  | Enables modification of microphysics-related diabatic heating.             | `'off'` |
+| `config_mod_cu_heating`  | Enables modification of cumulus-related diabatic heating.                  | `'off'` |
 | `config_const_nudge_fac` | Controls the magnitude and sign of the latent heating modification.        | `0`     |
-| `config_z0`              | Lower boundary of the vertical weighting function, in meters.              | `1500`  |
-| `config_z1`              | Upper boundary of the vertical weighting function, in meters.              | `2500`  |
-| `config_nudge_bottom`    | Controls the vertical orientation of the weighting function.               | `0`     |
+| `config_z0`              | Sets the lower boundary of the vertical transition layer, in meters.       | `1500`  |
+| `config_z1`              | Sets the upper boundary of the vertical transition layer, in meters.       | `2500`  |
+| `config_nudge_bottom`    | Sets whether to apply the heating modification below the vertical          | `0`     |
 
 ### `config_nudge_mask`
 
@@ -259,7 +257,7 @@ The following configuration enhances cumulus and microphysics heating by 50% abo
 /
 ```
 
-These examples assume that the required geographic mask is specified in `streams.atmosphere` and that the modified MPAS executable has been compiled.
+These examples assume that the required geographic mask is specified in `streams.atmosphere` and that the modified MPAS-A executable has been compiled.
 
 ## Caveats and Additional Notes
 
@@ -273,7 +271,7 @@ By default, if the user wants to modify cloud heating, we recommend enabling mod
 
 Currently, microphysics heating modifications are supported only for the Thompson microphysics scheme.
 
-This limitation arises because microphysics heating is treated separately for each microphysics scheme in the MPAS source code. In contrast, the cumulus heating modification functionality is implemented in a manner that supports all cumulus parameterization schemes.
+This limitation arises because microphysics heating is treated separately for each microphysics scheme in the MPAS-A source code. In contrast, the cumulus heating modification functionality is implemented in a manner that supports all cumulus parameterization schemes.
 
 ### Vertical domain limits
 
@@ -285,7 +283,7 @@ If you encounter a bug or unexpected behavior when using the latent heating modi
 
 When reporting an issue, please include:
 
-* The MPAS version and model configuration.
+* The MPAS-A version and model configuration.
 * The microphysics and cumulus schemes being used.
 * The relevant `namelist.atmosphere` settings.
 * A description of the unexpected behavior and, where possible, relevant model output or error messages.
@@ -294,4 +292,4 @@ When reporting an issue, please include:
 
 ### 1.0
 
-* Initial working version of the MPAS latent heating modification tool.
+* Initial working version of the MPAS-A latent heating modification tool.
